@@ -1,4 +1,3 @@
-/* --- App Layout and Navbar Styles --- */
 .neoApp {
   display: flex;
   flex-direction: column;
@@ -54,10 +53,21 @@
   box-shadow: 2px 2px 0 var(--neo-border);
 }
 
-.legendBox.available { background: var(--neo-available); }
-.legendBox.selected { background: var(--neo-selected); }
-.legendBox.reserved { background: var(--neo-reserved); }
-.legendBox.occupied { background: var(--neo-occupied); }
+.legendBox.available {
+  background: var(--neo-available);
+}
+
+.legendBox.selected {
+  background: var(--neo-selected);
+}
+
+.legendBox.reserved {
+  background: var(--neo-reserved);
+}
+
+.legendBox.occupied {
+  background: var(--neo-occupied);
+}
 
 .neoMain {
   display: flex;
@@ -85,7 +95,6 @@
 .summaryPanel {
   flex: 1 1 350px;
   min-width: 300px;
-  max-width: 450px;
   background: var(--neo-surface);
   border: var(--thickness) solid var(--neo-border);
   box-shadow: var(--neo-shadow);
@@ -109,10 +118,18 @@
 }
 
 @media (max-width: 1024px) {
-  .navBrand h1 { font-size: 1.2rem; }
-  .navLegend { gap: 0.5rem; }
-  .legendItem { font-size: 0.7rem; }
-  
+  .navBrand h1 {
+    font-size: 1.2rem;
+  }
+
+  .navLegend {
+    gap: 0.5rem;
+  }
+
+  .legendItem {
+    font-size: 0.7rem;
+  }
+
   .neoMain {
     flex-direction: column;
     width: 100%;

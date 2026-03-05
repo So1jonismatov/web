@@ -3,7 +3,6 @@ import SeatMap from './components/SeatMap';
 import BookingSummary from './components/BookingSummary';
 import Modal from './components/Modal';
 import { useSeats } from './hooks/useSeats';
-import './App.css'; // Keep for global styles
 import styles from './App.module.css';
 
 function App() {

@@ -12,7 +12,6 @@
     gap: 1px;
     transition: all 0.1s ease;
     position: relative;
-    box-shadow: 3px 3px 0 var(--neo-border);
     outline: none;
     overflow: hidden;
 }
@@ -20,12 +19,10 @@
 .seat:not(:disabled):hover,
 .seat:not(:disabled):focus {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--neo-border);
 }
 
 .seat:not(:disabled):active {
     transform: translate(3px, 3px);
-    box-shadow: 0px 0px 0 var(--neo-border);
 }
 
 .seatArmrest {
@@ -85,12 +82,17 @@
     background: #f0f0f0;
 }
 
+.seatSelected .seatArmrest {
+    background: var(--neo-selected);
+
+}
+
 .seatSelected .seatCushion {
     background: var(--neo-selected);
 }
 
 .seatSelected .seatBackrest {
-    background: #00cce6;
+    background: #012c31;
 }
 
 .seatSelected .seatPriceIndicator {

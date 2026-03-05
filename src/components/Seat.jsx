@@ -48,7 +48,6 @@ const Seat = React.memo(({ seat, onSelect, onDeselect, isAtMaxCapacity }) => {
     </button>
   );
 }, (prevProps, nextProps) => {
-  // Only re-render if the seat's status changes, OR if the max capacity boolean toggles
   return (
     prevProps.seat.status === nextProps.seat.status &&
     prevProps.isAtMaxCapacity === nextProps.isAtMaxCapacity

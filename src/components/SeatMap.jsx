@@ -14,21 +14,6 @@ function SeatMap({ seats, onSelect, onDeselect, maxSelections, selectedCount }) 
 
   const sortedRowNumbers = Object.keys(rows).sort((a, b) => parseInt(a) - parseInt(b));
 
-  const handleSeatClick = (seat) => {
-    const isReservedOrOccupied = seat.status === 'reserved' || seat.status === 'occupied';
-    const isSelected = seat.status === 'selected';
-    const isAtMaxCapacity = selectedCount >= maxSelections && !isSelected;
-
-    if (isAtMaxCapacity && !isReservedOrOccupied && !isSelected) return;
-
-    if (isSelected) {
-      onDeselect(seat.id);
-    } else {
-      onSelect(seat.id);
-    }
-  };
-
-  // Class logic generation moved inside Seat.jsx
 
   return (
     <div className={styles.blueprintContainer}>
@@ -72,7 +57,6 @@ function SeatMap({ seats, onSelect, onDeselect, maxSelections, selectedCount }) 
                     </div>
                   )}
                   <div className={styles.seatRow}>
-                    <div className={styles.rowIndicator}>{rowNumber.padStart(2, '0')}</div>
                     <div className={styles.rowCluster}>
                       {rows[rowNumber].map((seat, index) => {
                         const isAtMaxCapacity = selectedCount >= maxSelections && seat.status !== 'selected';

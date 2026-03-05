@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 
 const MAX_SELECTIONS = 5;
 
-// Moved out of App.jsx to keep it clean
 function generateInitialSeats() {
     const seats = [];
 
