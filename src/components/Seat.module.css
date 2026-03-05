@@ -1,0 +1,197 @@
+.seat {
+    width: 54px;
+    height: 44px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--neo-text);
+    cursor: pointer;
+    display: grid;
+    grid-template-rows: 10% 80% 10%;
+    padding: 2px;
+    gap: 1px;
+    transition: all 0.1s ease;
+    position: relative;
+    box-shadow: 3px 3px 0 var(--neo-border);
+    outline: none;
+    overflow: hidden;
+}
+
+.seat:not(:disabled):hover,
+.seat:not(:disabled):focus {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--neo-border);
+}
+
+.seat:not(:disabled):active {
+    transform: translate(3px, 3px);
+    box-shadow: 0px 0px 0 var(--neo-border);
+}
+
+.seatArmrest {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+    width: 90%;
+    justify-self: center;
+    border: 1px solid var(--neo-border);
+}
+
+.seatCore {
+    display: grid;
+    grid-template-columns: 85% 15%;
+    gap: 2px;
+    width: 100%;
+}
+
+.seatCushion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: inherit;
+    border-radius: 4px;
+    border: 2px solid var(--neo-border);
+}
+
+.seatBackrest {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 2px;
+    border: 1px solid var(--neo-border);
+}
+
+.seatId {
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.seatPriceIndicator {
+    font-size: 0.5rem;
+    font-weight: 700;
+    background: var(--neo-text);
+    color: var(--neo-surface);
+    padding: 1px 3px;
+    margin-top: 2px;
+    border-radius: 4px;
+}
+
+/* Statuses */
+.seatAvailable .seatCushion {
+    background: var(--neo-available);
+}
+
+.seatAvailable .seatBackrest,
+.seatAvailable .seatArmrest {
+    background: #f0f0f0;
+}
+
+.seatSelected .seatCushion {
+    background: var(--neo-selected);
+}
+
+.seatSelected .seatBackrest {
+    background: #00cce6;
+}
+
+.seatSelected .seatPriceIndicator {
+    background: var(--neo-surface);
+    color: var(--neo-text);
+}
+
+.seatReserved .seatCushion {
+    background: var(--neo-reserved);
+    cursor: help;
+}
+
+.seatReserved .seatBackrest {
+    background: #e68a00;
+}
+
+.seatReserved {
+    cursor: help;
+}
+
+.seatOccupied .seatCushion {
+    background: var(--neo-occupied);
+    color: white;
+    cursor: not-allowed;
+}
+
+.seatOccupied .seatBackrest {
+    background: #cc2952;
+}
+
+.seatOccupied {
+    cursor: not-allowed;
+}
+
+.seatOccupied .seatPriceIndicator {
+    display: none;
+}
+
+.seatOccupied .seatCushion::before,
+.seatOccupied .seatCushion::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: var(--neo-text);
+}
+
+.seatOccupied .seatCushion::before {
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.seatOccupied .seatCushion::after {
+    transform: translateY(-50%) rotate(-45deg);
+}
+
+.seatDisabled .seatCushion {
+    background: var(--neo-disabled);
+}
+
+.seatDisabled {
+    box-shadow: none;
+    transform: translate(3px, 3px);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.seatWindow .seatCushion {
+    outline: 3px solid var(--neo-primary);
+    outline-offset: -1px;
+}
+
+@media (max-width: 1024px) {
+    .seat {
+        width: clamp(30px, 8vw, 44px);
+        height: clamp(40px, 10vw, 54px);
+        border: none;
+        background: transparent;
+        grid-template-rows: none;
+        grid-template-columns: 10% 80% 10%;
+    }
+
+    .seatArmrest {
+        height: 90%;
+        width: auto;
+        align-self: center;
+        justify-self: auto;
+    }
+
+    .seatCore {
+        grid-template-columns: none;
+        grid-template-rows: 85% 15%;
+    }
+
+    .seatId {
+        font-size: clamp(0.4rem, 1.2vw, 0.8rem);
+    }
+
+    .seatPriceIndicator {
+        font-size: clamp(0.35rem, 1vw, 0.5rem);
+        padding: 0 2px;
+    }
+}

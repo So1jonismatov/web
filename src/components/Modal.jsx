@@ -1,16 +1,19 @@
+import React from 'react';
+import styles from './Modal.module.css';
+
 function Modal({ isOpen, title, message, onConfirm, onCancel, type = 'confirm' }) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
+    <div className={styles.modalOverlay} onClick={onCancel}>
+      <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
         <h3>{title}</h3>
         <p>{message}</p>
-        <div className="modal-actions">
-          <button className="btn btn-cancel" onClick={onCancel}>
+        <div className={styles.modalActions}>
+          <button className={`${styles.neoBtn} ${styles.neoBtnCancel}`} onClick={onCancel}>
             Cancel
           </button>
-          <button className={`btn btn-${type}`} onClick={onConfirm}>
+          <button className={`${styles.neoBtn} ${type === 'confirm' ? styles.neoBtnConfirm : ''}`} onClick={onConfirm}>
             {type === 'confirm' ? 'Confirm' : 'OK'}
           </button>
         </div>

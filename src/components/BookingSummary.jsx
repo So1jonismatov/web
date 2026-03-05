@@ -1,44 +1,58 @@
-function BookingSummary({ selectedSeats, onConfirm, onCancel, maxSelections }) {
+import React from 'react';
+import styles from './BookingSummary.module.css';
+
+function BookingSummary({ selectedSeats, onConfirm, onCancel, onResetAll, maxSelections }) {
   const selectedSeatList = selectedSeats.filter(seat => seat.status === 'selected');
   const totalPrice = selectedSeatList.reduce((sum, seat) => sum + seat.price, 0);
 
   return (
-    <div className="booking-summary">
-      <h3>Booking Summary</h3>
-      <div className="summary-content">
-        <p>
-          <strong>Selected Seats:</strong>{' '}
-          {selectedSeatList.length} of {maxSelections} max
-        </p>
-        {selectedSeatList.length > 0 && (
-          <div className="selected-seats-list">
+    <div className={styles.neoBookingSummary}>
+      <div className={styles.summaryHeader}>
+        <h3>FLIGHT MANIFEST</h3>
+        <span className={styles.summaryCount}>{selectedSeatList.length} / {maxSelections}</span>
+      </div>
+
+      <div className={styles.summaryContent}>
+        {selectedSeatList.length > 0 ? (
+          <div className={styles.selectedSeatsList}>
             {selectedSeatList.map(seat => (
-              <div key={seat.id} className="selected-seat-tag">
-                <span className="tag-number">{seat.number}</span>
-                <span className="tag-price">${seat.price}</span>
-                <span className="tag-class">{seat.class.split(' ')[0]}</span>
+              <div key={seat.id} className={styles.neoSeatTag}>
+                <span className={styles.tagNumber}>{seat.number}</span>
+                <span className={styles.tagPrice}>${seat.price}</span>
+                <span className={styles.tagClass}>{seat.class.split(' ')[0]}</span>
               </div>
             ))}
           </div>
+        ) : (
+          <div className={styles.neoEmptyState}>NO SEATS SELECTED</div>
         )}
-        <p className="total-price">
-          <strong>Total Amount:</strong> ${totalPrice}
-        </p>
+
+        <div className={styles.neoTotalPrice}>
+          <span>TOTAL:</span>
+          <strong>${totalPrice}</strong>
+        </div>
       </div>
-      <div className="summary-actions">
+
+      <div className={styles.neoSummaryActions}>
         <button
-          className="btn btn-cancel"
+          className={`${styles.neoBtn} ${styles.neoBtnCancel}`}
           onClick={onCancel}
           disabled={selectedSeatList.length === 0}
         >
-          Cancel Selection
+          CLEAR
         </button>
         <button
-          className="btn btn-confirm"
+          className={`${styles.neoBtn} ${styles.neoBtnConfirm}`}
           onClick={onConfirm}
           disabled={selectedSeatList.length === 0}
         >
-          Confirm Booking
+          CONFIRM
+        </button>
+      </div>
+
+      <div className={styles.neoSummaryFooter}>
+        <button className={`${styles.neoBtn} ${styles.neoBtnDanger}`} onClick={onResetAll}>
+          HARD RESET ALL BOOKINGS
         </button>
       </div>
     </div>

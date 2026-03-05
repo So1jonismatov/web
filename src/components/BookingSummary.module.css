@@ -1,0 +1,162 @@
+.neoBookingSummary {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+}
+
+.summaryContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    justify-content: space-between;
+}
+
+.summaryHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: var(--thickness) solid var(--neo-border);
+    padding-bottom: 0.5rem;
+}
+
+.summaryHeader h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.summaryCount {
+    background: var(--neo-text);
+    color: var(--neo-surface);
+    font-weight: 800;
+    padding: 0.2rem 0.5rem;
+    font-size: 1.2rem;
+}
+
+.selectedSeatsList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 10px;
+}
+
+.neoSeatTag {
+    background: var(--neo-surface);
+    border: var(--thickness) solid var(--neo-border);
+    box-shadow: 2px 2px 0 var(--neo-border);
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.tagNumber {
+    font-size: 1.2rem;
+    font-weight: 800;
+    border-bottom: 2px solid var(--neo-border);
+    width: 100%;
+    word-break: break-all;
+}
+
+.tagPrice {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.tagClass {
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: var(--neo-accent);
+    color: white;
+    padding: 2px 4px;
+    margin-top: 4px;
+}
+
+.neoEmptyState {
+    border: 2px dashed var(--neo-border);
+    padding: 2rem;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    background: #f0f0f0;
+}
+
+.neoTotalPrice {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--neo-selected);
+    border: var(--thickness) solid var(--neo-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 1.5rem;
+    font-weight: 800;
+    box-shadow: 4px 4px 0 var(--neo-border);
+}
+
+.neoSummaryActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: auto;
+}
+
+.neoBtn {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 1rem;
+    border: var(--thickness) solid var(--neo-border);
+    box-shadow: var(--neo-shadow);
+    cursor: pointer;
+    transition: all 0.1s ease;
+    text-transform: uppercase;
+}
+
+.neoBtn:not(:disabled):active {
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    box-shadow: 0 0 0 var(--neo-border);
+}
+
+.neoBtn:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    cursor: not-allowed;
+}
+
+.neoBtnCancel {
+    flex: 1;
+    background: var(--neo-surface);
+}
+
+.neoBtnCancel:hover:not(:disabled) {
+    background: #f0f0f0;
+}
+
+.neoBtnConfirm {
+    flex: 2;
+    background: var(--neo-selected);
+}
+
+.neoBtnConfirm:hover:not(:disabled) {
+    background: #00cce6;
+}
+
+.neoSummaryFooter {
+    margin-top: 1rem;
+}
+
+.neoBtnDanger {
+    width: 100%;
+    background: var(--neo-accent);
+    color: white;
+}
+
+.neoBtnDanger:hover:not(:disabled) {
+    background: #e62e5c;
+}

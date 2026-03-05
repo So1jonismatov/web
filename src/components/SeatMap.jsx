@@ -1,3 +1,7 @@
+import React from 'react';
+import Seat from './Seat';
+import styles from './SeatMap.module.css';
+
 function SeatMap({ seats, onSelect, onDeselect, maxSelections, selectedCount }) {
   const rows = {};
   seats.forEach(seat => {
@@ -15,7 +19,7 @@ function SeatMap({ seats, onSelect, onDeselect, maxSelections, selectedCount }) 
     const isSelected = seat.status === 'selected';
     const isAtMaxCapacity = selectedCount >= maxSelections && !isSelected;
 
-    if (isAtMaxCapacity && !isReservedOrOccupied) return;
+    if (isAtMaxCapacity && !isReservedOrOccupied && !isSelected) return;
 
     if (isSelected) {
       onDeselect(seat.id);
@@ -24,95 +28,92 @@ function SeatMap({ seats, onSelect, onDeselect, maxSelections, selectedCount }) 
     }
   };
 
-  const getSeatClass = (seat) => {
-    const baseClass = 'seat';
-    switch (seat.status) {
-      case 'available':
-        return `${baseClass} seat-available`;
-      case 'selected':
-        return `${baseClass} seat-selected`;
-      case 'reserved':
-        return `${baseClass} seat-reserved`;
-      case 'occupied':
-        return `${baseClass} seat-occupied`;
-      default:
-        return baseClass;
-    }
-  };
+  // Class logic generation moved inside Seat.jsx
 
   return (
-    <div className="airplane-container">
-      <div className="airplane-body">
-        <div className="airplane-nose">
-          <div className="cockpit"></div>
-          <span>Flight Deck</span>
+    <div className={styles.blueprintContainer}>
+      <div className={styles.schematicHeader}>
+        <span className={styles.schematicTitle}>AIRBUS A320 CONFIG // REV C</span>
+      </div>
+
+      <div className={styles.fuselage}>
+        <div className={`${styles.wing} ${styles.topWing}`}></div>
+        <div className={`${styles.wing} ${styles.bottomWing}`}></div>
+
+        <div className={styles.noseCone}>
+          <div className={styles.cockpitWindow}></div>
         </div>
 
-        <div className="cabin">
-          <div className="side-wall left-wall">
+        <div className={styles.cabinSection}>
+          <div className={`${styles.wallPanel} ${styles.wallLeft}`}>
             {sortedRowNumbers.map(rowNumber => (
-              <div key={`win-l-${rowNumber}`} className="window-frame">
-                <span className="window-icon">🪟</span>
-              </div>
+              <div key={`win-l-${rowNumber}`} className={styles.windowCutout}></div>
             ))}
           </div>
 
-          <div className="seats-area">
+          <div className={styles.gridArea}>
+            <div className={styles.facilityRow}>
+              <div className={styles.neoWc}>WC</div>
+              <div className={styles.aisleGap}></div>
+              <div className={styles.neoWc}>GALLEY</div>
+            </div>
+
             {sortedRowNumbers.map(rowNumber => {
               const rowInt = parseInt(rowNumber);
-              const isTapered = rowInt <= 2;
+              const isFirstEconomy = rowInt === 3;
 
               return (
-                <div key={rowNumber} className={`seat-row ${isTapered ? 'tapered-row' : ''}`}>
-                  <span className="row-label">{rowNumber}</span>
-                  <div className="row-seats">
-                    {rows[rowNumber].map((seat, index) => {
-                      const isSelected = seat.status === 'selected';
-                      const isAtMaxCapacity = selectedCount >= maxSelections && !isSelected;
-                      const seatLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                <React.Fragment key={rowNumber}>
+                  {isFirstEconomy && (
+                    <div className={styles.classDivider}>
+                      <div className={styles.dividerLine}></div>
+                      <span>ECONOMY CLASS</span>
+                      <div className={styles.dividerLine}></div>
+                    </div>
+                  )}
+                  <div className={styles.seatRow}>
+                    <div className={styles.rowIndicator}>{rowNumber.padStart(2, '0')}</div>
+                    <div className={styles.rowCluster}>
+                      {rows[rowNumber].map((seat, index) => {
+                        const isAtMaxCapacity = selectedCount >= maxSelections && seat.status !== 'selected';
+                        const isBusiness = seat.class.includes('Business');
+                        const isAisle = isBusiness ? index === 1 : index === 2;
 
-                      // Add aisle spacing after seat 'C' (index 2)
-                      return (
-                        <>
-                          <div key={seat.id} className="seat-container">
-                            <div
-                              className={`${getSeatClass(seat)} ${seat.isWindow ? 'window-seat' : ''}`}
-                              onClick={() => handleSeatClick(seat)}
-                              style={{
-                                cursor: isAtMaxCapacity && seat.status === 'available' ? 'not-allowed' : 'pointer',
-                                opacity: isAtMaxCapacity && seat.status === 'available' ? 0.6 : 1,
-                              }}
-                              title={`Seat ${seat.number} - ${seat.class}\nPrice: $${seat.price}\n${seat.isWindow ? 'Window Seat' : ''}`}
-                            >
-                              <span className="seat-number">{seat.number}</span>
-                            </div>
-                            <div className="seat-info">
-                              <span className="seat-class-tag">{seat.class.split(' ')[0]}</span>
-                              <span className="seat-price-tag">${seat.price}</span>
-                            </div>
+                        return (
+                          <div key={seat.id} className={styles.seatModuleWrapper}>
+                            <Seat
+                              key={seat.id}
+                              seat={seat}
+                              onSelect={onSelect}
+                              onDeselect={onDeselect}
+                              isAtMaxCapacity={isAtMaxCapacity}
+                            />
+                            {isAisle && <div className={styles.aisleGap}></div>}
                           </div>
-                          {index === 2 && <div className="aisle"></div>}
-                        </>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                </React.Fragment>
               );
             })}
+
+            <div className={styles.facilityRow}>
+              <div className={styles.neoWc}>WC</div>
+              <div className={styles.aisleGap}></div>
+              <div className={styles.neoWc}>WC</div>
+            </div>
           </div>
 
-          <div className="side-wall right-wall">
+          <div className={`${styles.wallPanel} ${styles.wallRight}`}>
             {sortedRowNumbers.map(rowNumber => (
-              <div key={`win-r-${rowNumber}`} className="window-frame">
-                <span className="window-icon">🪟</span>
-              </div>
+              <div key={`win-r-${rowNumber}`} className={styles.windowCutout}></div>
             ))}
           </div>
         </div>
 
-        <div className="airplane-tail">
-          <div className="stabilizers"></div>
-          <span>Rear Exit</span>
+        <div className={styles.tailCone}>
+          <div className={styles.apuExhaust}></div>
         </div>
       </div>
     </div>

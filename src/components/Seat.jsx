@@ -1,11 +1,12 @@
-function Seat({ seat, onSelect, onDeselect, maxSelections, selectedCount }) {
-  const isDisabled = seat.status === 'occupied' || seat.status === 'reserved';
-  const isSelected = seat.status === 'selected';
-  const isAtMaxCapacity = selectedCount >= maxSelections && !isSelected;
+import React from 'react';
+import styles from './Seat.module.css';
 
-  const handleClick = () => {
-    if (isDisabled) return;
-    if (isAtMaxCapacity) return;
+const Seat = React.memo(({ seat, onSelect, onDeselect, isAtMaxCapacity }) => {
+  const isReservedOrOccupied = seat.status === 'reserved' || seat.status === 'occupied';
+  const isSelected = seat.status === 'selected';
+
+  const handleSeatClick = () => {
+    if (isAtMaxCapacity && !isReservedOrOccupied && !isSelected) return;
 
     if (isSelected) {
       onDeselect(seat.id);
@@ -15,35 +16,43 @@ function Seat({ seat, onSelect, onDeselect, maxSelections, selectedCount }) {
   };
 
   const getSeatClass = () => {
-    const baseClass = 'seat';
+    const baseClass = styles.seat;
     switch (seat.status) {
-      case 'available':
-        return `${baseClass} seat-available`;
-      case 'selected':
-        return `${baseClass} seat-selected`;
-      case 'reserved':
-        return `${baseClass} seat-reserved`;
-      case 'occupied':
-        return `${baseClass} seat-occupied`;
-      default:
-        return baseClass;
+      case 'available': return `${baseClass} ${styles.seatAvailable}`;
+      case 'selected': return `${baseClass} ${styles.seatSelected}`;
+      case 'reserved': return `${baseClass} ${styles.seatReserved}`;
+      case 'occupied': return `${baseClass} ${styles.seatOccupied}`;
+      default: return baseClass;
     }
   };
 
+  const disabledClass = isAtMaxCapacity && seat.status === 'available' ? styles.seatDisabled : '';
+  const windowClass = seat.isWindow ? styles.seatWindow : '';
+
   return (
-    <div className="seat-container">
-      <button
-        className={getSeatClass()}
-        onClick={handleClick}
-        disabled={isDisabled || isAtMaxCapacity}
-        aria-label={`Seat ${seat.number}, ${seat.status}`}
-        title={`Seat ${seat.number} - ${seat.status}`}
-      >
-        <span className="seat-number">{seat.number}</span>
-      </button>
-      <span className="seat-label">{seat.number}</span>
-    </div>
+    <button
+      className={`${getSeatClass()} ${windowClass} ${disabledClass}`.trim()}
+      onClick={handleSeatClick}
+      disabled={isAtMaxCapacity && seat.status === 'available'}
+      aria-label={`Seat ${seat.number}, ${seat.status}, ${seat.class}, $${seat.price}`}
+    >
+      <div className={`${styles.seatArmrest} ${styles.leftArmrest}`}></div>
+      <div className={styles.seatCore}>
+        <div className={styles.seatCushion}>
+          <span className={styles.seatId}>{seat.number}</span>
+          <span className={styles.seatPriceIndicator}>${seat.price}</span>
+        </div>
+        <div className={styles.seatBackrest}></div>
+      </div>
+      <div className={`${styles.seatArmrest} ${styles.rightArmrest}`}></div>
+    </button>
   );
-}
+}, (prevProps, nextProps) => {
+  // Only re-render if the seat's status changes, OR if the max capacity boolean toggles
+  return (
+    prevProps.seat.status === nextProps.seat.status &&
+    prevProps.isAtMaxCapacity === nextProps.isAtMaxCapacity
+  );
+});
 
 export default Seat;

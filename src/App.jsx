@@ -1,250 +1,88 @@
-import { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import SeatMap from './components/SeatMap';
-import Legend from './components/Legend';
 import BookingSummary from './components/BookingSummary';
 import Modal from './components/Modal';
-import './App.css';
-
-const MAX_SELECTIONS = 5;
-
-// Initial seat data - simulating an airplane with 12 rows, 6 seats per row (A-F)
-// Initial seat data - simulating an airplane with 12 rows, 6 seats per row (A-F)
-function generateInitialSeats() {
-  const seats = [];
-  const seatLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-  for (let row = 1; row <= 12; row++) {
-    seatLetters.forEach((letter, index) => {
-      const seatNumber = `${row}${letter}`;
-      let status = 'available';
-
-      // Randomly assign some seats as occupied or reserved for realism
-      const random = Math.random();
-      if (random < 0.15) {
-        status = 'occupied';
-      } else if (random < 0.25) {
-        status = 'reserved';
-      }
-
-      // Determine seat class and base price based on row
-      let seatClass = 'Economy';
-      let basePrice = 100;
-
-      if (row <= 2) {
-        seatClass = 'First Class';
-        basePrice = 500;
-      } else if (row <= 5) {
-        seatClass = 'Business Class';
-        basePrice = 300;
-      }
-
-      // Window seats are first and last in the row (A and F)
-      const isWindow = index === 0 || index === seatLetters.length - 1;
-      let finalPrice = basePrice;
-
-      if (isWindow) {
-        finalPrice = Math.round(basePrice * 1.2); // 20% premium for window seats
-      }
-
-      seats.push({
-        id: `${row}${letter}`,
-        number: seatNumber,
-        status,
-        class: seatClass,
-        basePrice,
-        price: finalPrice,
-        isWindow,
-      });
-    });
-  }
-
-  return seats;
-}
+import { useSeats } from './hooks/useSeats';
+import './App.css'; // Keep for global styles
+import styles from './App.module.css';
 
 function App() {
-  const [seats, setSeats] = useState([]);
-  const [modal, setModal] = useState({
-    isOpen: false,
-    title: '',
-    message: '',
-    type: 'confirm',
-    onConfirm: null,
-  });
-  const [errorMessage, setErrorMessage] = useState('');
+  const {
+    seats,
+    selectedSeats,
+    selectedCount,
+    errorMessage,
+    modal,
+    closeModal,
+    MAX_SELECTIONS,
+    handleSelect,
+    handleDeselect,
+    handleResetAll,
+    handleCancelSelection,
+    handleConfirmBooking,
+  } = useSeats();
 
-  // Load seats from localStorage or generate initial seats
   useEffect(() => {
-    const savedSeats = localStorage.getItem('airplaneSeats');
-    if (savedSeats) {
-      setSeats(JSON.parse(savedSeats));
-    } else {
-      const initialSeats = generateInitialSeats();
-      setSeats(initialSeats);
-      localStorage.setItem('airplaneSeats', JSON.stringify(initialSeats));
-    }
+    // Add horizontal scroll listener to the seat panel for desktop view
+    const onWheel = (e) => {
+      // Only apply horizontal scroll on desktop (width > 1024px)
+      if (window.innerWidth > 1024 && e.deltaY !== 0) {
+        // Query by substring because classes are hashed now in modules
+        const seatPanel = document.querySelector(`[class*="seatPanel"]`);
+        if (seatPanel) {
+          if (e.target.closest(`[class*="summaryPanel"]`)) return;
+
+          seatPanel.scrollLeft += (e.deltaY + e.deltaX);
+          e.preventDefault();
+        }
+      }
+    };
+
+    // Attach to window so anywhere on the screen scrolls the airplane natively
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Save seats to localStorage whenever they change
-  useEffect(() => {
-    if (seats.length > 0) {
-      localStorage.setItem('airplaneSeats', JSON.stringify(seats));
-    }
-  }, [seats]);
-
-  const selectedSeats = seats.filter(seat => seat.status === 'selected');
-  const selectedCount = selectedSeats.length;
-
-  const handleSelect = (seatId) => {
-    setErrorMessage('');
-    const seat = seats.find(s => s.id === seatId);
-
-    // Handle unbooking reserved/occupied seats
-    if (seat && (seat.status === 'reserved' || seat.status === 'occupied')) {
-      setModal({
-        isOpen: true,
-        title: 'Unbook Seat',
-        message: `Are you sure you want to unbook seat ${seat.number}?`,
-        type: 'confirm',
-        onConfirm: () => {
-          setSeats(prevSeats =>
-            prevSeats.map(s =>
-              s.id === seatId ? { ...s, status: 'available' } : s
-            )
-          );
-          setModal({ ...modal, isOpen: false });
-        },
-      });
-      return;
-    }
-
-    if (selectedCount >= MAX_SELECTIONS) {
-      setErrorMessage(`You can select a maximum of ${MAX_SELECTIONS} seats.`);
-      return;
-    }
-
-    setSeats(prevSeats =>
-      prevSeats.map(seat =>
-        seat.id === seatId ? { ...seat, status: 'selected' } : seat
-      )
-    );
-  };
-
-  const handleDeselect = (seatId) => {
-    setErrorMessage('');
-    setSeats(prevSeats =>
-      prevSeats.map(seat =>
-        seat.id === seatId ? { ...seat, status: 'available' } : seat
-      )
-    );
-  };
-
-  const handleResetAll = () => {
-    setModal({
-      isOpen: true,
-      title: 'Reset All Bookings',
-      message: 'Are you sure you want to cancel all reservations? This will reset all seats to available.',
-      type: 'confirm',
-      onConfirm: () => {
-        setSeats(prevSeats =>
-          prevSeats.map(seat => ({ ...seat, status: 'available' }))
-        );
-        setModal({ ...modal, isOpen: false });
-      },
-    });
-  };
-
-  const handleCancelSelection = () => {
-    setSeats(prevSeats =>
-      prevSeats.map(seat =>
-        seat.status === 'selected' ? { ...seat, status: 'available' } : seat
-      )
-    );
-    setErrorMessage('');
-  };
-
-  const handleConfirmBooking = () => {
-    if (selectedCount === 0) {
-      setErrorMessage('Please select at least one seat.');
-      return;
-    }
-
-    setModal({
-      isOpen: true,
-      title: 'Confirm Booking',
-      message: `Are you sure you want to book ${selectedCount} seat(s): ${selectedSeats.map(s => s.number).join(', ')}?`,
-      type: 'confirm',
-      onConfirm: finalizeBooking,
-    });
-  };
-
-  const finalizeBooking = () => {
-    setSeats(prevSeats =>
-      prevSeats.map(seat =>
-        seat.status === 'selected' ? { ...seat, status: 'reserved' } : seat
-      )
-    );
-    setModal({
-      isOpen: true,
-      title: 'Booking Confirmed!',
-      message: `Your ${selectedCount} seat(s) have been successfully reserved.`,
-      type: 'success',
-      onConfirm: () => setModal({ ...modal, isOpen: false }),
-    });
-  };
-
-  const closeModal = () => {
-    setModal({ ...modal, isOpen: false });
-  };
-
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>✈️ Airplane Seat Booking</h1>
-        <p className="subtitle">Select your preferred seats for your journey</p>
-      </header>
+    <div className={styles.neoApp}>
+      <nav className={styles.neoNavbar}>
+        <div className={styles.navBrand}>
+          <h1>AERO-SEAT</h1>
+        </div>
+        <div className={styles.navLegend}>
+          <div className={styles.legendItem}><span className={`${styles.legendBox} ${styles.available}`}></span> AVAILABLE</div>
+          <div className={styles.legendItem}><span className={`${styles.legendBox} ${styles.selected}`}></span> SELECTED</div>
+          <div className={styles.legendItem}><span className={`${styles.legendBox} ${styles.reserved}`}></span> RESERVED</div>
+          <div className={styles.legendItem}><span className={`${styles.legendBox} ${styles.occupied}`}></span> OCCUPIED</div>
+        </div>
+      </nav>
 
-      <main className="app-main">
-        <div className="left-panel">
-          <Legend />
-          <div className="seat-map-container">
-            <SeatMap
-              seats={seats}
-              onSelect={handleSelect}
-              onDeselect={handleDeselect}
-              maxSelections={MAX_SELECTIONS}
-              selectedCount={selectedCount}
-            />
-          </div>
+      <main className={styles.neoMain}>
+        <div className={styles.seatPanel}>
+          <SeatMap
+            seats={seats}
+            onSelect={handleSelect}
+            onDeselect={handleDeselect}
+            maxSelections={MAX_SELECTIONS}
+            selectedCount={selectedCount}
+          />
         </div>
 
-        <div className="right-panel">
+        <div className={styles.summaryPanel}>
           <BookingSummary
-            selectedSeats={seats}
+            selectedSeats={selectedSeats}
             onConfirm={handleConfirmBooking}
             onCancel={handleCancelSelection}
+            onResetAll={handleResetAll}
             maxSelections={MAX_SELECTIONS}
           />
 
           {errorMessage && (
-            <div className="error-message">
+            <div className={styles.neoError}>
               <span className="error-icon">⚠️</span>
               {errorMessage}
             </div>
           )}
-
-          <div className="instructions">
-            <h4>Instructions</h4>
-            <ul>
-              <li>Click on <strong>Available</strong> seats to select them</li>
-              <li>Click on <strong>Selected</strong> seats to deselect</li>
-              <li>Click on <strong>Reserved/Occupied</strong> seats to unbook them</li>
-              <li>Maximum {MAX_SELECTIONS} seats per booking</li>
-            </ul>
-          </div>
-
-          <button className="btn btn-reset" onClick={handleResetAll}>
-            Reset All Bookings
-          </button>
         </div>
       </main>
 
@@ -256,10 +94,6 @@ function App() {
         onCancel={closeModal}
         type={modal.type}
       />
-
-      <footer className="app-footer">
-        <p>SE201 - Web Programming Midterm Project | Seat Booking System</p>
-      </footer>
     </div>
   );
 }
